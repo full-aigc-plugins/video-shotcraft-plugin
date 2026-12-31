@@ -16,6 +16,7 @@ import { effectiveAssemblyDuration, outputProfile } from './ffmpeg-compiler.mjs'
 import { inspectCard, listCards } from './cards-registry.mjs';
 import { writeJianyingJobV2 } from './jianying-handoff.mjs';
 import { writeWorkbenchManifest } from './workbench-manifest.mjs';
+import { listTtsProviders, synthesizeSpeech } from './tts-providers.mjs';
 import { assertReviewInput, runAnalyzeEvidence, runFinalizeAnalysis, runReviewSync } from './integrations/reelbench-adapter.mjs';
 
 const HELP = `video-shotcraft — prompt-driven motion & verified video composition
@@ -25,6 +26,8 @@ Commands:
   bootstrap
   cards list [--category <cat>] [--energy <e>] [--query <q>]
   cards inspect <card-or-style>
+  tts providers
+  tts synthesize --provider <bailian|mimo|minimax|xfyun|qianfan> --text <text> --out <file.wav> [--voice <name>] [--model <id>]
   compile-script <spec.json> [--out <plan.json>]
   analyze <video>
   analyze-finalize <shots.json> --track <track.json> --frames <frames-dir>
@@ -78,6 +81,25 @@ export async function main(argv, io = { stdout: process.stdout, stderr: process.
       const status = ensureSandbox({ autoInstall: true });
       io.stdout.write(`${JSON.stringify(status, null, 2)}\n`);
       return 0;
+    }
+    if (command === 'tts') {
+      const sub = argv[1];
+      if (sub === 'providers') {
+        io.stdout.write(`${JSON.stringify({ providers: listTtsProviders() }, null, 2)}\n`);
+        return 0;
+      }
+      if (sub === 'synthesize') {
+        const result = await synthesizeSpeech({
+          provider: String(flag(argv, '--provider', '')),
+          text: String(flag(argv, '--text', '')),
+          outPath: resolve(String(flag(argv, '--out', 'voiceover.wav'))),
+          voice: flag(argv, '--voice', undefined),
+          model: flag(argv, '--model', undefined),
+        });
+        io.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+        return 0;
+      }
+      throw new Error('usage: tts providers | tts synthesize --provider <id> --text <text> --out <file.wav>');
     }
     if (command === 'compile-script') {
       const plan = compileScript(readJson(argv[1]));

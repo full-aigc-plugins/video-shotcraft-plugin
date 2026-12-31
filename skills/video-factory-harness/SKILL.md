@@ -15,6 +15,8 @@ video-shotcraft probe                                          # 环境与沙箱
 video-shotcraft bootstrap                                      # 按需初始化 Remotion 渲染沙箱
 video-shotcraft cards list [--category <cat>] [--energy <e>] [--query <q>]
 video-shotcraft cards inspect <card-or-style>                  # 查看 124 卡/150 式的参数 Schema 与命门
+video-shotcraft tts providers                                  # 查看内置 5 家 TTS 平台就绪状态（默认关闭）
+video-shotcraft tts synthesize --provider <id> --text "..." --out voice.wav
 video-shotcraft compile-script <spec.json> [--out plan.json]   # 提示词→前置完整剪辑脚本编译
 video-shotcraft analyze <video>                                # 镜头分析
 video-shotcraft analyze-finalize <shots.json> --track <track.json> --frames <frames-dir>
