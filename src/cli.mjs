@@ -27,7 +27,7 @@ Commands:
   cards list [--category <cat>] [--energy <e>] [--query <q>]
   cards inspect <card-or-style>
   tts providers
-  tts synthesize --provider <bailian|mimo|minimax|xfyun|qianfan> --text <text> --out <file.wav> [--voice <name>] [--model <id>]
+  tts synthesize --provider <bailian|volcengine|mimo|minimax|xfyun|qianfan|openai|elevenlabs|azure|google> --text <text> --out <file.wav> [--voice <name>] [--model <id>]
   compile-script <spec.json> [--out <plan.json>]
   analyze <video>
   analyze-finalize <shots.json> --track <track.json> --frames <frames-dir>

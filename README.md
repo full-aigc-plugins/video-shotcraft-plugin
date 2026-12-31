@@ -120,15 +120,20 @@
 
 ## 多平台 AI 配音（默认关闭，凭据走环境变量）
 
-插件内置 **5 家主流语音合成（TTS）适配器**（零额外 npm 依赖，**默认不启用**，仅在显式调用 `tts synthesize` 且本地已配置对应环境变量时触发；不会把任何密钥写入仓库或台账）：
+插件内置 **10 家国内外主流语音合成（TTS）适配器**（零额外 npm 依赖，**默认不启用**，仅在显式调用 `tts synthesize` 且本地已配置对应环境变量时触发；不会把任何密钥写入仓库或台账）：
 
-| 平台 ID | 服务商 / 默认模型 | 需要配置的环境变量 |
-|---|---|---|
-| `bailian` | 阿里云百炼 `qwen3-tts-flash`（Cherry 等） | `export DASHSCOPE_API_KEY="sk-..."` |
-| `mimo` | 小米 MiMo-TTS `mimo-v2.5-tts` | `export MIMO_API_KEY="..."` |
-| `minimax` | MiniMax 语音合成 `speech-02-hd` | `export MINIMAX_API_KEY="..."`（可选 `MINIMAX_GROUP_ID`） |
-| `xfyun` | 讯飞语音合成 WebAPI | `export XFYUN_APPID="..." XFYUN_API_KEY="..." XFYUN_API_SECRET="..."` |
-| `qianfan` | 百度千帆语音合成 | `export QIANFAN_API_KEY="bce-v3/..."` |
+| 区域 | 平台 ID | 服务商 / 默认模型 | 需要配置的环境变量 |
+|---|---|---|---|
+| 国内 | `bailian` | 阿里云百炼 `qwen3-tts-flash`（Cherry 等） | `export DASHSCOPE_API_KEY="sk-..."` |
+| 国内 | `volcengine` | 火山引擎 / 豆包语音合成 | `export VOLCENGINE_APPID="..." VOLCENGINE_ACCESS_TOKEN="..."` |
+| 国内 | `mimo` | 小米 MiMo-TTS `mimo-v2.5-tts` | `export MIMO_API_KEY="..."` |
+| 国内 | `minimax` | MiniMax 语音合成 `speech-02-hd` | `export MINIMAX_API_KEY="..."`（可选 `MINIMAX_GROUP_ID`） |
+| 国内 | `xfyun` | 讯飞语音合成 WebAPI | `export XFYUN_APPID="..." XFYUN_API_KEY="..." XFYUN_API_SECRET="..."` |
+| 国内 | `qianfan` | 百度千帆语音合成 | `export QIANFAN_API_KEY="bce-v3/..."` |
+| 国外 | `openai` | OpenAI Audio Speech `gpt-4o-mini-tts` | `export OPENAI_API_KEY="sk-..."`（可选 `OPENAI_BASE_URL`） |
+| 国外 | `elevenlabs` | ElevenLabs `eleven_multilingual_v2` | `export ELEVENLABS_API_KEY="..."` |
+| 国外 | `azure` | Microsoft Azure AI Speech | `export AZURE_SPEECH_KEY="..." AZURE_SPEECH_REGION="eastasia"` |
+| 国外 | `google` | Google Cloud Text-to-Speech | `export GOOGLE_TTS_API_KEY="AIza..."` |
 
 ```bash
 # 查看当前环境哪些 TTS 平台已就绪（只返回 true/false，不打印密钥）

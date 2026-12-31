@@ -1,10 +1,12 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 export const TTS_PROVIDERS = {
+  // 国内主流平台
   bailian: {
     id: 'bailian',
+    region: 'cn',
     name: '阿里云百炼 (Qwen-TTS)',
     requiredEnv: ['DASHSCOPE_API_KEY'],
     defaultModel: 'qwen3-tts-flash',
@@ -12,8 +14,20 @@ export const TTS_PROVIDERS = {
     docsUrl: 'https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-tts-api',
     setupHint: 'export DASHSCOPE_API_KEY="sk-..."',
   },
+  volcengine: {
+    id: 'volcengine',
+    region: 'cn',
+    name: '火山引擎 / 豆包语音合成',
+    requiredEnv: ['VOLCENGINE_APPID', 'VOLCENGINE_ACCESS_TOKEN'],
+    optionalEnv: ['VOLCENGINE_CLUSTER'],
+    defaultModel: 'volcano_tts',
+    defaultVoice: 'zh_female_cancan_mars_bigtts',
+    docsUrl: 'https://www.volcengine.com/docs/6561/1257584',
+    setupHint: 'export VOLCENGINE_APPID="..." VOLCENGINE_ACCESS_TOKEN="..."',
+  },
   mimo: {
     id: 'mimo',
+    region: 'cn',
     name: '小米 MiMo-TTS (OpenAI 兼容)',
     requiredEnv: ['MIMO_API_KEY'],
     defaultModel: 'mimo-v2.5-tts',
@@ -23,6 +37,7 @@ export const TTS_PROVIDERS = {
   },
   minimax: {
     id: 'minimax',
+    region: 'cn',
     name: 'MiniMax 语音合成 (T2A v2)',
     requiredEnv: ['MINIMAX_API_KEY'],
     optionalEnv: ['MINIMAX_GROUP_ID'],
@@ -33,6 +48,7 @@ export const TTS_PROVIDERS = {
   },
   xfyun: {
     id: 'xfyun',
+    region: 'cn',
     name: '讯飞语音合成 (WebAPI)',
     requiredEnv: ['XFYUN_APPID', 'XFYUN_API_KEY', 'XFYUN_API_SECRET'],
     defaultModel: 'x4_lingxiaoxuan_oral',
@@ -42,12 +58,55 @@ export const TTS_PROVIDERS = {
   },
   qianfan: {
     id: 'qianfan',
+    region: 'cn',
     name: '百度千帆语音合成',
     requiredEnv: ['QIANFAN_API_KEY'],
     defaultModel: 'qianfan-tts',
     defaultVoice: 'default',
     docsUrl: 'https://cloud.baidu.com/doc/qianfan-docs/s/sm8pqtkt3',
     setupHint: 'export QIANFAN_API_KEY="bce-v3/..."',
+  },
+  // 国外主流平台
+  openai: {
+    id: 'openai',
+    region: 'global',
+    name: 'OpenAI Audio Speech',
+    requiredEnv: ['OPENAI_API_KEY'],
+    optionalEnv: ['OPENAI_BASE_URL'],
+    defaultModel: 'gpt-4o-mini-tts',
+    defaultVoice: 'alloy',
+    docsUrl: 'https://platform.openai.com/docs/guides/text-to-speech',
+    setupHint: 'export OPENAI_API_KEY="sk-..."',
+  },
+  elevenlabs: {
+    id: 'elevenlabs',
+    region: 'global',
+    name: 'ElevenLabs Text-to-Speech',
+    requiredEnv: ['ELEVENLABS_API_KEY'],
+    defaultModel: 'eleven_multilingual_v2',
+    defaultVoice: 'JBFqnCBsd6RMkjVDRZzb',
+    docsUrl: 'https://elevenlabs.io/docs/api-reference/text-to-speech/convert',
+    setupHint: 'export ELEVENLABS_API_KEY="..."',
+  },
+  azure: {
+    id: 'azure',
+    region: 'global',
+    name: 'Microsoft Azure AI Speech',
+    requiredEnv: ['AZURE_SPEECH_KEY', 'AZURE_SPEECH_REGION'],
+    defaultModel: 'neural',
+    defaultVoice: 'zh-CN-XiaoxiaoNeural',
+    docsUrl: 'https://learn.microsoft.com/azure/ai-services/speech-service/rest-text-to-speech',
+    setupHint: 'export AZURE_SPEECH_KEY="..." AZURE_SPEECH_REGION="eastasia"',
+  },
+  google: {
+    id: 'google',
+    region: 'global',
+    name: 'Google Cloud Text-to-Speech',
+    requiredEnv: ['GOOGLE_TTS_API_KEY'],
+    defaultModel: 'Neural2',
+    defaultVoice: 'cmn-CN-Wavenet-A',
+    docsUrl: 'https://cloud.google.com/text-to-speech/docs/reference/rest/v1/text/synthesize',
+    setupHint: 'export GOOGLE_TTS_API_KEY="AIza..."',
   },
 };
 
@@ -56,6 +115,7 @@ export function listTtsProviders(env = process.env) {
     const missingEnv = p.requiredEnv.filter((k) => !String(env[k] ?? '').trim());
     return {
       id: p.id,
+      region: p.region,
       name: p.name,
       enabled: missingEnv.length === 0,
       requiredEnv: p.requiredEnv,
@@ -126,6 +186,8 @@ async function synthesizeXfyun({ text, voice, appId, apiKey, apiSecret }) {
   });
 }
 
+const escapeXml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 export async function synthesizeSpeech({
   provider: providerId,
   text,
@@ -155,6 +217,21 @@ export async function synthesizeSpeech({
     const dl = await fetchImpl(audioUrl);
     if (!dl.ok) throw new Error(`bailian audio download HTTP ${dl.status}`);
     audioBuffer = Buffer.from(await dl.arrayBuffer());
+  } else if (providerId === 'volcengine') {
+    const res = await fetchImpl('https://openspeech.bytedance.com/api/v1/tts', {
+      method: 'POST',
+      headers: { Authorization: `Bearer;${env.VOLCENGINE_ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        app: { appid: env.VOLCENGINE_APPID, token: env.VOLCENGINE_ACCESS_TOKEN, cluster: env.VOLCENGINE_CLUSTER || chosenModel },
+        user: { uid: 'video-shotcraft' },
+        audio: { voice_type: chosenVoice, encoding: 'wav', rate: 24000 },
+        request: { reqid: randomUUID(), text, operation: 'query' },
+      }),
+    });
+    if (!res.ok) throw new Error(`volcengine TTS HTTP ${res.status}: ${await res.text()}`);
+    const data = await res.json();
+    if (!data?.data) throw new Error(`volcengine TTS error: ${data?.message ?? JSON.stringify(data)}`);
+    audioBuffer = Buffer.from(data.data, 'base64');
   } else if (providerId === 'mimo') {
     const res = await fetchImpl('https://api.xiaomimimo.com/v1/chat/completions', {
       method: 'POST',
@@ -207,6 +284,52 @@ export async function synthesizeSpeech({
       apiKey: env.XFYUN_API_KEY,
       apiSecret: env.XFYUN_API_SECRET,
     });
+  } else if (providerId === 'openai') {
+    const base = (env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
+    const res = await fetchImpl(`${base}/audio/speech`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: chosenModel, input: text, voice: chosenVoice, response_format: 'wav' }),
+    });
+    if (!res.ok) throw new Error(`openai TTS HTTP ${res.status}: ${await res.text()}`);
+    audioBuffer = Buffer.from(await res.arrayBuffer());
+  } else if (providerId === 'elevenlabs') {
+    const res = await fetchImpl(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(chosenVoice)}`, {
+      method: 'POST',
+      headers: { 'xi-api-key': env.ELEVENLABS_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, model_id: chosenModel }),
+    });
+    if (!res.ok) throw new Error(`elevenlabs TTS HTTP ${res.status}: ${await res.text()}`);
+    audioBuffer = Buffer.from(await res.arrayBuffer());
+  } else if (providerId === 'azure') {
+    const lang = chosenVoice.split('-').slice(0, 2).join('-') || 'zh-CN';
+    const ssml = `<speak version='1.0' xml:lang='${lang}'><voice name='${chosenVoice}'>${escapeXml(text)}</voice></speak>`;
+    const res = await fetchImpl(`https://${env.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: 'POST',
+      headers: {
+        'Ocp-Apim-Subscription-Key': env.AZURE_SPEECH_KEY,
+        'Content-Type': 'application/ssml+xml',
+        'X-Microsoft-OutputFormat': 'riff-48khz-16bit-mono-pcm',
+      },
+      body: ssml,
+    });
+    if (!res.ok) throw new Error(`azure TTS HTTP ${res.status}: ${await res.text()}`);
+    audioBuffer = Buffer.from(await res.arrayBuffer());
+  } else if (providerId === 'google') {
+    const lang = chosenVoice.split('-').slice(0, 2).join('-') || 'cmn-CN';
+    const res = await fetchImpl(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(env.GOOGLE_TTS_API_KEY)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        input: { text },
+        voice: { languageCode: lang, name: chosenVoice },
+        audioConfig: { audioEncoding: 'LINEAR16', sampleRateHertz: 48000 },
+      }),
+    });
+    if (!res.ok) throw new Error(`google TTS HTTP ${res.status}: ${await res.text()}`);
+    const data = await res.json();
+    if (!data?.audioContent) throw new Error('google TTS response missing audioContent');
+    audioBuffer = Buffer.from(data.audioContent, 'base64');
   }
 
   mkdirSync(dirname(outPath), { recursive: true });
