@@ -18,7 +18,7 @@ const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
 test('distribution exposes the approved plugin identity and nine skills', () => {
   const manifest = readJson('.codex-plugin/plugin.json');
-  assert.equal(manifest.name, 'video-factory');
+  assert.equal(manifest.name, 'video-shotcraft');
   // The resolved version is owned by the marketplace catalog and validated by
   // sync-marketplaces; asserting a literal here would break every release bump.
   assert.match(manifest.version, /^\d+\.\d+\.\d+(?:\+[0-9A-Za-z.-]+)?$/);
@@ -31,6 +31,7 @@ test('runtime has zero npm dependencies and an executable CLI', () => {
   const pkg = readJson('package.json');
   assert.equal(pkg.type, 'module');
   assert.deepEqual(pkg.dependencies ?? {}, {});
+  accessSync('bin/video-shotcraft', constants.X_OK);
   accessSync('bin/video-factory', constants.X_OK);
 });
 
@@ -41,16 +42,16 @@ test('every manifest and the repository marketplace agree on one released versio
   const codex = readJson('.codex-plugin/plugin.json').version;
   assert.ok(codex === version || codex.startsWith(`${version}+`), `codex manifest ${codex} does not describe ${version}`);
   const market = readJson('.agents/plugins/marketplace.json');
-  assert.equal(market.name, 'partme-ai-video-factory');
+  assert.equal(market.name, 'partme-ai-video-shotcraft');
   assert.equal(market.plugins.length, 1);
   assert.equal(market.plugins[0].version, version);
   assert.deepEqual(market.plugins[0].source, {
     source: 'url',
-    url: 'https://github.com/full-aigc-plugins/video-factory-plugin.git',
+    url: 'https://github.com/full-aigc-plugins/video-shotcraft-plugin.git',
     ref: `v${version}`,
   });
   // Both release-pinned CDN URLs must move with the version or the marketplace install 404s.
-  const pinned = `https://cdn.jsdelivr.net/gh/full-aigc-plugins/video-factory-plugin@v${version}/`;
+  const pinned = `https://cdn.jsdelivr.net/gh/full-aigc-plugins/video-shotcraft-plugin@v${version}/`;
   assert.ok(market.plugins[0].icon.startsWith(pinned), market.plugins[0].icon);
   assert.ok(market.plugins[0].interface.logo.startsWith(pinned), market.plugins[0].interface.logo);
 });

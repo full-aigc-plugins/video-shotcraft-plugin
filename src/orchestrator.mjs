@@ -14,6 +14,8 @@ import { findMissingAssetRequirements, registerAssets, writeAssetRequirements } 
 import { canonicalHash, validateVideoPlan } from './plan.mjs';
 import { probeCapabilities } from './probe.mjs';
 import { renderSegment } from './segment-renderer.mjs';
+import { renderShotcraftSegment } from './remotion-renderer.mjs';
+import { writeWorkbenchManifest } from './workbench-manifest.mjs';
 import { collectMedia, verifyReceipt } from './media-collector.mjs';
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
@@ -50,11 +52,16 @@ export async function acceptJob({ ledgerPath, decision, note = '' }) {
   return updated;
 }
 
-export async function runApproved({ planPath, approvalPath, ledgerPath, inputRoot, workRoot, outputRoot, stage }) {
+export async function runApproved({ planPath, approvalPath, ledgerPath, inputRoot, workRoot, outputRoot, stage, roughLedgerPath, remotionRunner }) {
   const plan = validateVideoPlan(readJson(planPath));
   const approval = readJson(approvalPath);
   const capabilities = probeCapabilities();
   if (!capabilities.available) throw new Error('ffmpeg and ffprobe are required');
+  if (stage === 'final' && roughLedgerPath) {
+    const roughJob = readLedger(roughLedgerPath);
+    const roughOk = roughJob.stage === 'rough' && (roughJob.state === 'Completed' || (roughJob.state === 'ReviewReady' && roughJob.review?.decision === 'approved'));
+    if (!roughOk) throw new Error('final stage requires an approved or completed rough sample ledger');
+  }
   const quote = quotePlan(plan, stage, 1);
   verifyApproval(approval, quote);
   mkdirSync(workRoot, { recursive: true });
@@ -77,12 +84,33 @@ export async function runApproved({ planPath, approvalPath, ledgerPath, inputRoo
   const secondsPerTick = plan.editDecision.timebase.numerator / plan.editDecision.timebase.denominator;
   for (const clip of edit.clips) {
     if (!pendingSegments(job).includes(clip.id)) continue;
-    const asset = assets[clip.assetId];
-    const descriptor = { rendererVersion: 1, id: clip.id, kind: asset.kind, assetHash: asset.sha256, timebase: plan.editDecision.timebase, sourceInTicks: clip.sourceInTicks, sourceOutTicks: clip.sourceOutTicks, sourceInSeconds: clip.sourceInTicks * secondsPerTick, durationSeconds: (clip.sourceOutTicks - clip.sourceInTicks) * secondsPerTick, motion: clip.motion ?? 'static', transition: clip.transition, gainDb: clip.gainDb, profile };
+    const isRemotion = clip.engine === 'remotion' || Boolean(clip.card);
+    const refAssetId = clip.assetId ?? clip.props?.assetId;
+    const asset = refAssetId ? assets[refAssetId] : null;
+    const descriptor = isRemotion
+      ? {
+        rendererVersion: 1,
+        engine: 'remotion',
+        id: clip.id,
+        card: clip.card,
+        style: clip.style,
+        props: clip.props ?? {},
+        themeTokens: plan.themeTokens ?? null,
+        assetHash: asset?.sha256 ?? null,
+        timebase: plan.editDecision.timebase,
+        sourceInTicks: clip.sourceInTicks,
+        sourceOutTicks: clip.sourceOutTicks,
+        transition: clip.transition,
+        gainDb: clip.gainDb,
+        profile,
+      }
+      : { rendererVersion: 1, id: clip.id, kind: asset.kind, assetHash: asset.sha256, timebase: plan.editDecision.timebase, sourceInTicks: clip.sourceInTicks, sourceOutTicks: clip.sourceOutTicks, sourceInSeconds: clip.sourceInTicks * secondsPerTick, durationSeconds: (clip.sourceOutTicks - clip.sourceInTicks) * secondsPerTick, motion: clip.motion ?? 'static', transition: clip.transition, gainDb: clip.gainDb, profile };
     const descriptorKey = segmentKey(descriptor);
     const destination = join(workRoot, 'segments', `${clip.id}-${descriptorKey}.mp4`);
     try {
-      const outcome = await renderSegment({ source: { id: clip.id, kind: asset.kind, path: asset.path, sourceInSeconds: clip.sourceInTicks * secondsPerTick, durationSeconds: (clip.sourceOutTicks - clip.sourceInTicks) * secondsPerTick, motion: clip.motion ?? 'static', transition: clip.transition }, profile, destination, descriptorKey });
+      const outcome = isRemotion
+        ? await renderShotcraftSegment({ clip, themeTokens: plan.themeTokens, assets, profile, destination, descriptorKey, fps: plan.output.fps, runner: remotionRunner })
+        : await renderSegment({ source: { id: clip.id, kind: asset.kind, path: asset.path, sourceInSeconds: clip.sourceInTicks * secondsPerTick, durationSeconds: (clip.sourceOutTicks - clip.sourceInTicks) * secondsPerTick, motion: clip.motion ?? 'static', transition: clip.transition }, profile, destination, descriptorKey });
       job = markSegment(job, clip.id, outcome.receipt, { attempts: outcome.attempts, reused: outcome.reused });
       writeLedger(ledgerPath, job);
     } catch (error) {
@@ -141,7 +169,8 @@ export async function runApproved({ planPath, approvalPath, ledgerPath, inputRoo
     job = transition(job, scores.failedRequired.length ? 'Failed' : 'ReviewReady', 'media evaluation complete');
     job = { ...job, revision: job.revision + 1, artifact: receipt, scores };
     writeLedger(ledgerPath, job);
-    return { job, receipt, scores, quote };
+    const workbench = writeWorkbenchManifest(outputRoot, plan, job);
+    return { job, receipt, scores, quote, workbenchPath: workbench.path };
   } catch (error) {
     if (['Collecting', 'Verifying'].includes(job.state)) {
       job = transition(job, 'Blocked', `recoverable ${job.state.toLowerCase()} failure: ${String(error.message).slice(0, 500)}`);
