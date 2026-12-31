@@ -12,6 +12,14 @@
       "path": "brand-bg.png",
       "sha256": "fe8fb3e36f5eb68c79f741109f6dafb6d18f6506f07ef7c9e670bbadf01bf77d",
       "kind": "image"
+    },
+    {
+      "id": "M1",
+      "path": "bgm-13s.wav",
+      "sha256": "39480cb4cf523176da79d923f76aeb58d4bfbb45583bd32e80e5a5e9e8c3ede5",
+      "kind": "audio",
+      "audioRole": "music",
+      "license": "Mixkit Free License"
     }
   ],
   "editDecision": {
@@ -105,7 +113,15 @@
     "width": 1920,
     "height": 1080,
     "fps": 30,
-    "requireAudio": false,
+    "requireAudio": true,
+    "audioTracks": [
+      {
+        "assetId": "M1",
+        "role": "music",
+        "gainDb": -8,
+        "timelineInTicks": 0
+      }
+    ],
     "title": "Video Shotcraft Official Promo"
   }
 }

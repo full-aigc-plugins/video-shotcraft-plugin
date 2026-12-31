@@ -1,7 +1,10 @@
 {
   "id": "video-shotcraft-official-promo",
   "themeTokens": { "accentColor": "#34d399" },
-  "assets": [{ "id": "A1", "path": "brand-bg.png", "sha256": "fe8fb3e36f5eb68c79f741109f6dafb6d18f6506f07ef7c9e670bbadf01bf77d", "kind": "image" }],
+  "assets": [
+    { "id": "A1", "path": "brand-bg.png", "sha256": "fe8fb3e36f5eb68c79f741109f6dafb6d18f6506f07ef7c9e670bbadf01bf77d", "kind": "image" },
+    { "id": "M1", "path": "bgm-13s.wav", "sha256": "39480cb4cf523176da79d923f76aeb58d4bfbb45583bd32e80e5a5e9e8c3ede5", "kind": "audio", "audioRole": "music", "license": "Mixkit Free License" }
+  ],
   "shots": [
     { "id": "C01", "card": "brand-ink-open", "style": "brand-ink-open", "props": { "subtitle": "124 动效配方卡 · 提示词直出成片" }, "durationTicks": 75 },
     { "id": "C02", "card": "spotlight-hero-card", "style": "spotlight-hero-card", "props": { "subtitle": "前置剪辑脚本 · 确定性渲染" }, "durationTicks": 75 },
@@ -9,5 +12,13 @@
     { "id": "C04", "card": "chart-live-moves", "style": "axis-rescale-shock", "props": { "subtitle": "FFmpeg + Remotion 双引擎" }, "durationTicks": 75 },
     { "id": "C05", "card": "outro-group-photo-launch", "style": "outro-group-photo-launch", "props": { "subtitle": "支持工作台微调与剪映草稿导出" }, "durationTicks": 75 }
   ],
-  "output": { "aspect": "16:9", "width": 1920, "height": 1080, "fps": 30, "requireAudio": false, "title": "Video Shotcraft Official Promo" }
+  "output": {
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "requireAudio": true,
+    "audioTracks": [{ "assetId": "M1", "role": "music", "gainDb": -8, "timelineInTicks": 0 }],
+    "title": "Video Shotcraft Official Promo"
+  }
 }
