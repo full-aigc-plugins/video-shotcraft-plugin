@@ -27,10 +27,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const SKILLS_DIR = join(REPO_ROOT, 'skills')
 const COMMANDS_DIR = join(REPO_ROOT, 'commands')
-const DATA_DIR = process.env.DSH_PLUGIN_DATA || join(homedir(), '.dsh', 'plugin-data', 'video-factory')
+const DATA_DIR = process.env.DSH_PLUGIN_DATA || join(homedir(), '.dsh', 'plugin-data', 'video-shotcraft')
 
-const PROVIDER = 'video-factory'
-const SOURCE = 'agent-plugin:video-factory'
+const PROVIDER = 'video-shotcraft'
+const SOURCE = 'agent-plugin:video-shotcraft'
 const RANK = 600 // BUNDLED_SKILL_RANK from @deepseek-ai/dsh-skill
 const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -257,7 +257,7 @@ const provider = {
 }
 
 /** Cordis plugin metadata. */
-export const name = 'video-factory'
+export const name = 'video-shotcraft'
 export const inject = ['skills']
 
 /** Register the repository-backed provider on `ctx.skills`. */

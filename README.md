@@ -1,8 +1,8 @@
-# Video（自动剪辑成片）
+# Video Shotcraft（动效导演与剪辑成片）
 
-> 拉片、粗剪精剪审批、合成与媒体回执
+> 124 张动效配方卡（150 式）+ 前置剪辑脚本 + FFmpeg/Remotion 双引擎 + 审批回执
 
-**版本**：0.4.0 · **许可证**：Apache-2.0 · **技能**：9 个
+**版本**：0.6.0 · **许可证**：Apache-2.0（Remotion 渲染引擎适用 [Remotion License](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md)：个人与 ≤3 人小团队免费，4 人及以上公司商业使用需官方许可）· **技能**：9 个
 
 [English](README.en.md) · [安装](#安装) · [快速开始](#快速开始) · [项目结构](#项目结构)
 

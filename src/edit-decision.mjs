@@ -5,9 +5,13 @@ export function validateEditDecision(decision, assetDurations = {}) {
     if (ids.has(clip.id)) throw new Error(`duplicate clip id: ${clip.id}`);
     ids.add(clip.id);
     if (!Number.isInteger(clip.sourceInTicks) || !Number.isInteger(clip.sourceOutTicks)
-      || clip.sourceInTicks < 0 || clip.sourceOutTicks <= clip.sourceInTicks
-      || clip.sourceOutTicks > (assetDurations[clip.assetId] ?? -1)) {
+      || clip.sourceInTicks < 0 || clip.sourceOutTicks <= clip.sourceInTicks) {
       throw new Error(`invalid source range: ${clip.id}`);
+    }
+    if (clip.assetId !== undefined || clip.engine !== 'remotion') {
+      if (clip.sourceOutTicks > (assetDurations[clip.assetId] ?? -1)) {
+        throw new Error(`invalid source range: ${clip.id}`);
+      }
     }
     if (!Number.isInteger(clip.timelineInTicks) || clip.timelineInTicks < 0) throw new Error(`invalid timeline position: ${clip.id}`);
     if (clip.track !== 0) throw new Error('0.1.0 supports video track 0 only');
@@ -108,13 +112,13 @@ export function resolveEditDecision(decision) {
     return { ...literal, timelineInTicks };
   }).sort((left, right) => left.timelineInTicks - right.timelineInTicks);
   const literal = {
-    schemaVersion: '1.0.0',
+    schemaVersion: decision.schemaVersion === '1.2.0' ? '1.2.0' : '1.0.0',
     id: decision.id,
     revision: decision.revision,
     timebase: decision.timebase,
     clips: resolved,
   };
-  const unbounded = Object.fromEntries(resolved.map((clip) => [clip.assetId, Number.MAX_SAFE_INTEGER]));
+  const unbounded = Object.fromEntries(resolved.filter((c) => c.assetId).map((clip) => [clip.assetId, Number.MAX_SAFE_INTEGER]));
   validateEditDecision(literal, unbounded);
   return { decision: literal, resolved: true, anchors };
 }

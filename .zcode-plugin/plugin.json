@@ -1,22 +1,22 @@
 {
-  "name": "video-factory",
-  "displayName": "Video（自动剪辑成片）",
+  "name": "video-shotcraft",
+  "displayName": "Video Shotcraft（动效导演与剪辑成片）",
   "displayName_i18n": {
-    "en": "Video（自动剪辑成片）",
-    "zh-CN": "Video（自动剪辑成片）"
+    "en": "Video Shotcraft（动效导演与剪辑成片）",
+    "zh-CN": "Video Shotcraft（动效导演与剪辑成片）"
   },
-  "version": "0.5.3",
-  "description": "从拉片到成片：剪辑决策、粗剪/精剪审批、合成与媒体回执，关键步骤可回退。",
+  "version": "0.6.0",
+  "description": "动效导演与自动剪辑成片：124 张动效配方卡 + FFmpeg/Remotion 双引擎、前置剪辑脚本、审批回退与媒体回执。",
   "description_i18n": {
-    "en": "Shot analysis, edit decisions, rough and final cut approval, composition and media receipt verification.",
-    "zh-CN": "拉片分析、剪辑决策、粗剪与精剪审批、合成与媒体回执校验。"
+    "en": "Prompt-driven automated editing and 124-card Remotion/FFmpeg composition with pre-execution editing scripts and verified receipts.",
+    "zh-CN": "动效导演与自动剪辑成片：124 张动效配方卡 + FFmpeg/Remotion 双引擎、前置剪辑脚本、审批回退与媒体回执。"
   },
   "author": {
     "name": "Full Stack Skills / PartMe.AI",
     "url": "https://github.com/partme-ai"
   },
-  "homepage": "https://github.com/full-aigc-plugins/video-factory-plugin",
-  "repository": "https://github.com/full-aigc-plugins/video-factory-plugin",
+  "homepage": "https://github.com/full-aigc-plugins/video-shotcraft-plugin",
+  "repository": "https://github.com/full-aigc-plugins/video-shotcraft-plugin",
   "license": "Apache-2.0",
   "keywords": [
     "video",

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { quotePlan } from './approval.mjs';
 import { resolveEditDecision, analyzeEditPolicy } from './edit-decision.mjs';
@@ -8,27 +8,37 @@ import { evaluateMedia, REQUIRED_GATE_IDS, ADVISORY_GATE_IDS } from './media-eva
 import { emitEvidence, validateAndNormalize, scoreToGateStatus, writeSemanticSummary } from './semantic-evidence.mjs';
 import { acceptJob, recoverySummary, runApproved } from './orchestrator.mjs';
 import { analyzeRounds } from './round-snapshot.mjs';
-import { canonicalHash, validateVideoPlan } from './plan.mjs';
+import { canonicalHash, compileScript, validateVideoPlan } from './plan.mjs';
 import { probeCapabilities } from './probe.mjs';
+import { ensureSandbox, sandboxStatus } from './runtime-sandbox.mjs';
 import { readLedger } from './job-ledger.mjs';
 import { effectiveAssemblyDuration, outputProfile } from './ffmpeg-compiler.mjs';
+import { inspectCard, listCards } from './cards-registry.mjs';
+import { writeJianyingJobV2 } from './jianying-handoff.mjs';
+import { writeWorkbenchManifest } from './workbench-manifest.mjs';
 import { assertReviewInput, runAnalyzeEvidence, runFinalizeAnalysis, runReviewSync } from './integrations/reelbench-adapter.mjs';
 
-const HELP = `video-factory — automatic editing and verified video composition
+const HELP = `video-shotcraft — prompt-driven motion & verified video composition
 
 Commands:
   probe
+  bootstrap
+  cards list [--category <cat>] [--energy <e>] [--query <q>]
+  cards inspect <card-or-style>
+  compile-script <spec.json> [--out <plan.json>]
   analyze <video>
   analyze-finalize <shots.json> --track <track.json> --frames <frames-dir>
   validate-plan <plan.json>
   quote <plan.json> --stage rough|final
-  run <plan.json> --stage rough|final --approval <approval.json>
+  run <plan.json> --stage rough|final --approval <approval.json> [--rough-ledger <rough.job.json>]
   review-sync <rough-cut> <shots.json>
   status <ledger.json>
   rounds <ledger.json> [<ledger.json>...]   # 跨轮快照聚合：回归/停滞分析（按轮次顺序列台账）
   evaluate <artifact> <plan.json> [--stage rough|final] [--ledger <job.json>] [--skip-detectors] [--target <image>] [--emit-evidence <dir>] [--semantic-evidence <score.json>]
   accept <ledger.json> --decision approved|rejected [--note text]
   recover <ledger.json>
+  workbench <plan.json> [--ledger <job.json>] [--out-dir <dir>]
+  export-jianying <ledger.json> <plan.json> [--out <jianying-job.json>]
 `;
 
 const flag = (argv, name, fallback = null) => {
@@ -60,7 +70,39 @@ export async function main(argv, io = { stdout: process.stdout, stderr: process.
     return 0;
   }
   try {
-    if (command === 'probe') { io.stdout.write(`${JSON.stringify(probeCapabilities(), null, 2)}\n`); return 0; }
+    if (command === 'probe') {
+      io.stdout.write(`${JSON.stringify({ ...probeCapabilities(), remotionSandbox: sandboxStatus() }, null, 2)}\n`);
+      return 0;
+    }
+    if (command === 'bootstrap') {
+      const status = ensureSandbox({ autoInstall: true });
+      io.stdout.write(`${JSON.stringify(status, null, 2)}\n`);
+      return 0;
+    }
+    if (command === 'compile-script') {
+      const plan = compileScript(readJson(argv[1]));
+      const out = flag(argv, '--out', null);
+      if (out) writeFileSync(resolve(String(out)), `${JSON.stringify(plan, null, 2)}\n`);
+      io.stdout.write(`${JSON.stringify({ valid: true, planHash: canonicalHash(plan), ...(out ? { out: resolve(String(out)) } : { plan }) }, null, 2)}\n`);
+      return 0;
+    }
+    if (command === 'cards') {
+      const sub = argv[1];
+      if (sub === 'list') {
+        const result = listCards({
+          category: flag(argv, '--category', undefined),
+          energy: flag(argv, '--energy', undefined),
+          query: flag(argv, '--query', undefined),
+        });
+        io.stdout.write(`${JSON.stringify({ count: result.length, cards: result }, null, 2)}\n`);
+        return 0;
+      }
+      if (sub === 'inspect' && argv[2]) {
+        io.stdout.write(`${JSON.stringify(inspectCard(argv[2]), null, 2)}\n`);
+        return 0;
+      }
+      throw new Error('usage: cards list [--category <cat>] [--energy <e>] [--query <q>] | cards inspect <card-or-style>');
+    }
     if (command === 'validate-plan') {
       const plan = validateVideoPlan(readJson(argv[1]));
       io.stdout.write(`${JSON.stringify({ valid: true, planHash: canonicalHash(plan) }, null, 2)}\n`); return 0;
@@ -96,7 +138,8 @@ export async function main(argv, io = { stdout: process.stdout, stderr: process.
     if (command === 'run') {
       const planPath = resolve(argv[1]);
       const root = dirname(planPath);
-      const result = await runApproved({ planPath, approvalPath: resolve(String(flag(argv, '--approval'))), ledgerPath: resolve(String(flag(argv, '--ledger', `${planPath}.job.json`))), inputRoot: resolve(String(flag(argv, '--input-root', root))), workRoot: resolve(String(flag(argv, '--work-root', `${root}/.video-work`))), outputRoot: resolve(String(flag(argv, '--output-root', `${root}/output`))), stage: String(flag(argv, '--stage', 'rough')) });
+      const roughLedger = flag(argv, '--rough-ledger', null);
+      const result = await runApproved({ planPath, approvalPath: resolve(String(flag(argv, '--approval'))), ledgerPath: resolve(String(flag(argv, '--ledger', `${planPath}.job.json`))), inputRoot: resolve(String(flag(argv, '--input-root', root))), workRoot: resolve(String(flag(argv, '--work-root', `${root}/.video-work`))), outputRoot: resolve(String(flag(argv, '--output-root', `${root}/output`))), stage: String(flag(argv, '--stage', 'rough')), ...(roughLedger ? { roughLedgerPath: resolve(String(roughLedger)) } : {}) });
       io.stdout.write(`${JSON.stringify(result, null, 2)}\n`); return 0;
     }
     if (command === 'status' || command === 'recover') {
@@ -127,6 +170,23 @@ export async function main(argv, io = { stdout: process.stdout, stderr: process.
       const ledgerPath = resolve(argv[1]);
       const updated = await acceptJob({ ledgerPath, decision: String(flag(argv, '--decision')), note: String(flag(argv, '--note', '')) });
       io.stdout.write(`${JSON.stringify(updated, null, 2)}\n`); return 0;
+    }
+    if (command === 'workbench') {
+      const plan = validateVideoPlan(readJson(argv[1]));
+      const ledgerPath = flag(argv, '--ledger', null);
+      const ledger = ledgerPath ? readLedger(resolve(String(ledgerPath))) : null;
+      const outDir = resolve(String(flag(argv, '--out-dir', dirname(resolve(argv[1])))));
+      const result = writeWorkbenchManifest(outDir, plan, ledger);
+      io.stdout.write(`${JSON.stringify({ workbenchPath: result.path, shots: result.config.shots.length }, null, 2)}\n`);
+      return 0;
+    }
+    if (command === 'export-jianying') {
+      const ledger = readLedger(resolve(argv[1]));
+      const plan = validateVideoPlan(readJson(argv[2]));
+      const outPath = resolve(String(flag(argv, '--out', 'jianying-job.json')));
+      const job = writeJianyingJobV2({ plan, ledger, inputRoot: dirname(resolve(argv[2])), outPath });
+      io.stdout.write(`${JSON.stringify({ outPath, schemaVersion: job.schemaVersion, segments: job.tracks.video.length }, null, 2)}\n`);
+      return 0;
     }
     if (command === 'evaluate') {
       const plan = validateVideoPlan(readJson(argv[2]));

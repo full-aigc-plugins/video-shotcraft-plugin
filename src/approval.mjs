@@ -13,6 +13,7 @@ export function quotePlan(plan, stage, revision) {
   const edit = resolveEditDecision(plan.editDecision).decision;
   const totalSeconds = editDurationSeconds(edit);
   const outputPixels = plan.output.width * plan.output.height;
+  const remotionClips = (edit.clips ?? []).filter((clip) => clip.engine === 'remotion' || Boolean(clip.card)).length;
   return {
     schemaVersion: '1.0.0',
     stage,
@@ -21,11 +22,15 @@ export function quotePlan(plan, stage, revision) {
     editHash: canonicalHash(edit),
     round: plan.round,
     clips: edit.clips?.length ?? 0,
+    remotionClips,
     totalSeconds,
     outputPixels,
     estimatedTemporaryBytes: Math.ceil(totalSeconds * outputPixels * plan.output.fps * 0.08),
     remoteInvocations: 0,
     requiresApproval: true,
+    ...(remotionClips > 0 ? {
+      remotionLicenseNotice: 'Remotion is free for individuals and small teams (<=3); commercial entities with 4+ employees may require a paid Remotion License (https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).',
+    } : {}),
   };
 }
 

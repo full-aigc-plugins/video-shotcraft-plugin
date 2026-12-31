@@ -6,7 +6,7 @@ import json
 import re
 import sys
 
-INTENT_RE = re.compile(r"视频工厂|自动剪辑|视频装配|合成视频|成片|剪辑任务|video\s*factory", re.IGNORECASE)
+INTENT_RE = re.compile(r"视频工厂|自动剪辑|视频装配|合成视频|成片|剪辑任务|动效视频|产品宣传片|video\s*factory|video\s*shotcraft", re.IGNORECASE)
 
 def main() -> int:
     try:
@@ -17,7 +17,7 @@ def main() -> int:
     if prompt.strip().startswith("/"):
         return 0
     if INTENT_RE.search(prompt):
-        print("提示：该请求疑似视频装配相关。可用 /video-factory 总入口或细分命令 (/video-factory-plan /video-factory-run /video-factory-judge /video-factory-recover)。")
+        print("提示：该请求疑似视频剪辑/动效装配相关。可用 /video-shotcraft 总入口或细分命令 (/video-shotcraft-plan /video-shotcraft-run /video-shotcraft-judge /video-shotcraft-recover)。")
     return 0
 
 if __name__ == "__main__":

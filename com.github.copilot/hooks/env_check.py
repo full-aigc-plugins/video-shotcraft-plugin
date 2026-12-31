@@ -19,10 +19,10 @@ ROOT = next((c for c in Path(__file__).resolve().parents if (c / "plugin.json").
 
 def main() -> int:
     problems: list[str] = []
-    if not (ROOT / "scripts" / "cli.mjs").is_file():
-        problems.append("factory CLI 脚本缺失（包不完整）")
+    if not (ROOT / "src" / "cli.mjs").is_file():
+        problems.append("shotcraft CLI 脚本缺失（包不完整）")
     if problems:
-        print("视频工厂环境告警：" + "；".join(problems))
+        print("Video Shotcraft 环境告警：" + "；".join(problems))
     # Drain the hook payload so the host never sees a broken pipe.
     try:
         sys.stdin.read()

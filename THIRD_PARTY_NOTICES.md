@@ -27,4 +27,13 @@ unmodified upstream README files.
 - Modifications: rubric text was rewritten for video-frame review rather than 3D-scene
   convergence; no upstream source files are distributed.
 
+## Vincentwei1021/video-shotcraft
+
+- Source: https://github.com/Vincentwei1021/video-shotcraft
+- License: Apache-2.0
+- Copyright: (c) 2026 Wei Yihao
+- Usage: the 124 shot recipe cards (150 motion styles), `assets/lib/` Remotion components (including `ClipCard`, `PageCam`, `DigitRoll`, `FlashCut`, `Caption`), `demos/` reference implementations, `promo-energy-arc` sequence skeleton, and `workbench/` browser editor are adapted into `cards/`, `references/`, and `workbench/`.
+- Modifications: extracted into a lightweight JSON-driven `ShotcraftAdapter` and `VideoPlan` v1.2.0 schema without bundling `node_modules` or preview `.mp4` media.
+- Note on Remotion: the underlying Remotion rendering engine (`remotion@4.0.484`) is subject to the Remotion License (free for individuals and small teams; commercial entities with 4+ employees may require a paid license: https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+
 This is an engineering compliance record, not legal advice.
