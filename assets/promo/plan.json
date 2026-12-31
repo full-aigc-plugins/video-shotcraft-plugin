@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "1.2.0",
+  "id": "video-shotcraft-official-promo",
+  "mode": "local_composition",
+  "round": 1,
+  "themeTokens": {
+    "accentColor": "#34d399"
+  },
+  "assets": [
+    {
+      "id": "A1",
+      "path": "brand-bg.png",
+      "sha256": "fe8fb3e36f5eb68c79f741109f6dafb6d18f6506f07ef7c9e670bbadf01bf77d",
+      "kind": "image"
+    }
+  ],
+  "editDecision": {
+    "schemaVersion": "1.2.0",
+    "id": "video-shotcraft-official-promo-edit",
+    "revision": 1,
+    "timebase": {
+      "numerator": 1,
+      "denominator": 30
+    },
+    "clips": [
+      {
+        "id": "C01",
+        "engine": "remotion",
+        "card": "brand-ink-open",
+        "style": "brand-ink-open",
+        "props": {
+          "subtitle": "124 动效配方卡 · 提示词直出成片"
+        },
+        "sourceInTicks": 0,
+        "sourceOutTicks": 75,
+        "timelineInTicks": 0,
+        "track": 0,
+        "transition": "cut",
+        "gainDb": 0
+      },
+      {
+        "id": "C02",
+        "engine": "remotion",
+        "card": "spotlight-hero-card",
+        "style": "spotlight-hero-card",
+        "props": {
+          "subtitle": "前置剪辑脚本 · 确定性渲染"
+        },
+        "sourceInTicks": 0,
+        "sourceOutTicks": 75,
+        "timelineInTicks": 75,
+        "track": 0,
+        "transition": "cut",
+        "gainDb": 0
+      },
+      {
+        "id": "C03",
+        "engine": "remotion",
+        "card": "card-stack",
+        "style": "card-stack",
+        "props": {
+          "subtitle": "10 大类 150 种动效免手写 TSX"
+        },
+        "sourceInTicks": 0,
+        "sourceOutTicks": 75,
+        "timelineInTicks": 150,
+        "track": 0,
+        "transition": "cut",
+        "gainDb": 0
+      },
+      {
+        "id": "C04",
+        "engine": "remotion",
+        "card": "chart-live-moves",
+        "style": "axis-rescale-shock",
+        "props": {
+          "subtitle": "FFmpeg + Remotion 双引擎"
+        },
+        "sourceInTicks": 0,
+        "sourceOutTicks": 75,
+        "timelineInTicks": 225,
+        "track": 0,
+        "transition": "cut",
+        "gainDb": 0
+      },
+      {
+        "id": "C05",
+        "engine": "remotion",
+        "card": "outro-group-photo-launch",
+        "style": "outro-group-photo-launch",
+        "props": {
+          "subtitle": "支持工作台微调与剪映草稿导出"
+        },
+        "sourceInTicks": 0,
+        "sourceOutTicks": 75,
+        "timelineInTicks": 300,
+        "track": 0,
+        "transition": "cut",
+        "gainDb": 0
+      }
+    ]
+  },
+  "output": {
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "requireAudio": false,
+    "title": "Video Shotcraft Official Promo"
+  }
+}

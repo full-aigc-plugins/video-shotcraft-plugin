@@ -1,6 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { ClipCard } from './lib/ClipCard';
+import { STYLE_REGISTRY } from './style-registry';
 
 export type ShotcraftThemeTokens = {
   background?: string;
@@ -25,6 +26,7 @@ export type ShotcraftAdapterProps = {
 };
 
 export const ShotcraftAdapter: React.FC<ShotcraftAdapterProps> = ({
+  styleKey,
   title,
   subtitle,
   accentColor,
@@ -35,8 +37,9 @@ export const ShotcraftAdapter: React.FC<ShotcraftAdapterProps> = ({
   loopVideo,
   loopDurationInFrames,
   themeTokens,
-  Component,
+  Component: ExplicitComponent,
 }) => {
+  const Component = ExplicitComponent ?? STYLE_REGISTRY[styleKey]?.Component;
   const bg = backgroundColor ?? themeTokens?.background;
   const accent = accentColor ?? themeTokens?.accentColor;
   const font = themeTokens?.fontFamily;

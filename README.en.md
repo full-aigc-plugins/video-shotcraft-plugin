@@ -1,160 +1,88 @@
-# Video（自动剪辑成片）
+<div align="center">
 
-> Shot analysis, rough/final cut approval, composition and receipts
+<img src="./assets/logo-approved.png" width="92" height="92" alt="video-shotcraft logo">
 
-**Version**: 0.4.0 · **License**: Apache-2.0 · **Skills**: 9
+# Video Shotcraft
 
-[简体中文](README.md) · [Install](#installation) · [Quick start](#quick-start) · [Project layout](#project-layout)
+**One Prompt → Pre-Validated Editing Script → 124 Motion Recipe Cards + FFmpeg/Remotion Dual-Engine Composition**
 
-## Positioning
+*Product promos · AI hybrid films · Talking-head packaging · JianYing draft handoff — deterministic, reviewable, and resumable.*
 
-Shot analysis, edit decisions, rough and final cut approval, composition and media receipt verification.
+[![License](https://img.shields.io/badge/License-Apache%202.0-285444)](LICENSE)
+[![Cards](https://img.shields.io/badge/Shot%20Cards-124%20%2F%20150%20styles-d3923c)](docs/shot-prompts.md)
+[![Engines](https://img.shields.io/badge/Engines-FFmpeg%20%2B%20Remotion-1f6feb)](#dual-engine-architecture)
+[![Hosts](https://img.shields.io/badge/Hosts-Codex%20%7C%20ZCode%20%7C%20Claude%20%7C%20Kimi%20%7C%20DSH-0969da)](#install)
 
-This plugin belongs to the engineering-tools line and is for users who need a real operation on a repository or service with verifiable results.
+[简体中文](README.md) · **English**
 
-## At a glance
+[Quick Prompts](#quick-prompts) ·
+[124 Shot Cards Cookbook](docs/shot-prompts.md) ·
+[Official Promo MP4](assets/promo/video-shotcraft-promo.mp4) ·
+[Dual-Engine Architecture](#dual-engine-architecture) ·
+[Install](#install)
 
-```text
-repository / service / config / request
-        │
-        ▼
-Video（自动剪辑成片） skill (inspect → plan → execute → verify)
-        │
-        ├── MCP server
-        └── pinned CLI / API
-        │
-        ▼
-change + evidence + rollback path
-```
+---
 
-## Capabilities and boundaries
+<img src="./assets/readme/promo-preview.gif" width="88%" alt="Video Shotcraft 5-shot official promo preview">
 
-| Capability | What it does | Boundary |
-|---|---|---|
-| Inspect | Read current state and configuration | No edits without authorization |
-| Plan | State steps and impact | High-risk actions need explicit confirmation |
-| Execute | Operate through MCP or pinned tools | No bypassing permissions or audit |
-| Verify | Read back results, logs, and state | Exit code 0 is not goal completion |
-| Recover | Keep a rollback path and evidence | No automatic replay when uncertain |
+<br>
 
-## Architecture and core flow
+<sub>▲ Rendered directly by this plugin via <code>compile-script → quote → run</code> (<a href="assets/promo/video-shotcraft-promo.mp4">Watch full MP4</a> · <a href="assets/promo/spec.json">View spec.json</a>)</sub>
 
-```text
-Host / agent
-   │  invokes a skill
-   ▼
-skills/video-factory-*  ──►  MCP server / pinned CLI
-                              │
-                              ▼
-                     target system / repository
-                              │
-                              ▼
-                     read back, verify, report
-```
+<br>
 
-Rules:
+<img src="./assets/readme/shot-strip.png" width="100%" alt="5-shot contact sheet: brand-ink-open, spotlight-hero-card, card-stack, axis-rescale-shock, outro-group-photo-launch">
 
-1. Inspect read-only, then plan, then execute.
-2. State the target, scope, credentials, and rollback.
-3. Read the real target after execution; do not trust only the exit code.
-4. Stop and report when uncertain; never auto-retry side effects.
+</div>
 
-## Compatibility
+---
 
-| Item | Status |
-|---|---|
-| Host | Hosts with MCP support |
-| Runtime | Follow the plugin manifest and actual environment |
-| Platforms | Follow release notes and the target system |
+## Why Video Shotcraft?
 
-## Installation
+- **Pre-Execution Editing Script Gate**: Before any frame renders, your prompt is compiled into a deterministic `VideoPlan v1.2.0` JSON script (`compile-script` + `validate-plan`), locking theme tokens, shot recipes, audio roles (`music` uniqueness), and budget quotes.
+- **All 124 Cards / 150 Styles Ready from JSON**: No hand-writing TSX per project. Every card from [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) is indexed (`cards list` / `cards inspect`) and wrapped for zero-TSX JSON-driven rendering, including `ClipCard` for wrapping AI-generated or live MP4s.
+- **Dual-Engine + Content-Addressed Caching**: FFmpeg handles fast rough cuts, ASR slicing, and final audio mastering; Remotion renders motion cards via a lazy local sandbox (`~/.partme/shotcraft-runtime`) reusing your local Chrome/Edge. Unchanged shots reuse cached receipts.
+
+---
+
+## Quick Prompts
+
+Copy any prompt from **[📘 124 Cards / 150 Styles Prompt Cookbook](docs/shot-prompts.md)**, or start with:
+
+- *"Use `brand-ink-open`, `spotlight-hero-card`, and `card-stack` to build a 15-second promo for my product."*
+- *"Slice this talking-head recording and trigger `chart-live-moves` (`axis-rescale-shock`) at the key metric."*
+- *"Wrap these 3 AI clips from `minimax-design` in `quad-split-parallel-scenes` and export a JianYing draft."*
+
+---
+
+## Install & CLI
 
 ```bash
 codex plugin marketplace add partme-ai/full-aigc-plugins
-codex plugin add video-factory@full-aigc-plugins
+codex plugin add video-shotcraft@full-aigc-plugins
 ```
-
-Restart the host and start read-only.
-
-## Quick start
-
-1. Confirm target, environment, permissions, and impact.
-2. Inspect current state and record a baseline.
-3. Make one bounded change.
-4. Read back target state, logs, and key metrics.
-5. Keep evidence; recover through the rollback path on failure.
-
-## Configuration
-
-Configure the MCP endpoint, authentication, and target environment per plugin docs. Never commit tokens, passwords, or private keys.
-
-## Extension contract
-
-New skills use the `video-factory-` prefix, declare triggers, permission boundaries, and failure handling, operate through MCP or pinned tools, and read back after every change.
-
-## Retry, idempotency, and recovery
-
-- Inspect the current target state after a failure.
-- Do not replay operations with side effects.
-- Confirm idempotency and rollback before retrying.
-- Keep command, log, and result evidence.
-
-## Data and state
-
-- Read credentials only from secure configuration.
-- Record state before and after the change.
-- Do not copy production data to uncontrolled directories.
-
-## Security
-
-- Follow least privilege.
-- Require explicit confirmation for high-risk actions.
-- On a suspected credential leak, rotate before cleaning traces.
-- Never bypass audit, permissions, or branch protection.
-
-## Observability and operation
-
-Record command, target, time, result, and key metrics; read back real state before delivery.
-
-## Development and verification
 
 ```bash
-node --test
-python3 -m pytest
+node bin/video-shotcraft probe
+node bin/video-shotcraft bootstrap
+node bin/video-shotcraft cards list
+node bin/video-shotcraft cards inspect brand-ink-open
+node bin/video-shotcraft compile-script spec.json --out plan.json
+node bin/video-shotcraft quote plan.json --stage rough
+node bin/video-shotcraft run plan.json --stage rough --approval rough-approval.json
+node bin/video-shotcraft export-jianying plan.json.job.json plan.json --out jianying-job.json
 ```
 
-## Packaging and release
+### Verification
 
-Version matches manifests, marketplace, and tag; after release, reinstall and run one read-only inspection.
-
-## Upgrade and migration
-
-Back up configuration and state; confirm compatibility; reverify connectivity and permissions after migration.
-
-## Troubleshooting
-
-| Symptom | Check |
-|---|---|
-| Connection fails | Endpoint, network, authentication |
-| Permission denied | Role and token scope |
-| No effect | Read back target state and logs |
-| Uncertain result | Stop retrying and inspect the target |
-
-## Project layout
-
-```text
-video-shotcraft-plugin/
-├── .zcode-plugin/      # ZCode manifest
-├── .codex-plugin/      # Codex manifest
-├── skills/             # 9 skills
-├── docs/               # architecture and verification
-└── assets/             # icons and static assets
+```bash
+node --test tests/*.test.mjs
+python3 -m pytest tests/test_skill_vendor.py
 ```
 
-## Contributing and support
+---
 
-Include plugin version, host, target environment, command, log, and expected result. Do not attach credentials or production data.
+## License & Notices
 
-## License
-
-Apache-2.0. See [LICENSE](LICENSE).
+- Code and docs: [Apache-2.0](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for `Vincentwei1021/video-shotcraft` (Apache-2.0), `eternityspring/reelbench-skills` (Apache-2.0), and `achimala/dream-loop` (MIT) attributions.
+- Remotion rendering engine: subject to the [Remotion License](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md) (free for individuals and teams of ≤3; commercial entities with 4+ employees may require a paid license).

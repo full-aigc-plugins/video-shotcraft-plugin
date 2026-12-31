@@ -1,161 +1,158 @@
-# Video Shotcraft（动效导演与剪辑成片）
+<div align="center">
 
-> 124 张动效配方卡（150 式）+ 前置剪辑脚本 + FFmpeg/Remotion 双引擎 + 审批回执
+<img src="./assets/logo-approved.png" width="92" height="92" alt="video-shotcraft logo">
 
-**版本**：0.6.0 · **许可证**：Apache-2.0（Remotion 渲染引擎适用 [Remotion License](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md)：个人与 ≤3 人小团队免费，4 人及以上公司商业使用需官方许可）· **技能**：9 个
+# Video Shotcraft
 
-[English](README.en.md) · [安装](#安装) · [快速开始](#快速开始) · [项目结构](#项目结构)
+**一句话提示词 → 前置完整剪辑脚本 → 124 张动效配方卡 + FFmpeg/Remotion 双引擎自动成片**
 
-## 项目定位
+*产品宣传片 · AI 混合短片 · 口播精剪包装 · 剪映草稿交接 — 确定性、可审阅、可断点续跑。*
 
-拉片分析、剪辑决策、粗剪与精剪审批、合成与媒体回执校验。
+[![License](https://img.shields.io/badge/License-Apache%202.0-285444)](LICENSE)
+[![Cards](https://img.shields.io/badge/Shot%20Cards-124%20%2F%20150%20styles-d3923c)](docs/shot-prompts.md)
+[![Engines](https://img.shields.io/badge/Engines-FFmpeg%20%2B%20Remotion-1f6feb)](#双引擎与前置脚本机制)
+[![Hosts](https://img.shields.io/badge/Hosts-Codex%20%7C%20ZCode%20%7C%20Claude%20%7C%20Kimi%20%7C%20DSH-0969da)](#安装)
 
-本插件属于研发工具线，面向需要在真实仓库或真实服务上完成操作、并保留可核验结果的用户。
+**简体中文** · [English](README.en.md)
 
-## 一眼看懂
+[一句话开拍](#一句话开拍) ·
+[124 卡动效图鉴](docs/shot-prompts.md) ·
+[官方宣传片](assets/promo/video-shotcraft-promo.mp4) ·
+[双引擎与脚本机制](#双引擎与前置脚本机制) ·
+[生态协同](#生态协同) ·
+[安装](#安装)
 
-```text
-仓库 / 服务 / 配置 / 请求
-        │
-        ▼
-Video（自动剪辑成片） 技能（检查 → 计划 → 执行 → 核验）
-        │
-        ├── MCP 服务
-        └── 固定 CLI / API
-        │
-        ▼
-变更结果 + 证据 + 回退路径
-```
+---
 
-## 能力与边界
+<img src="./assets/readme/promo-preview.gif" width="88%" alt="Video Shotcraft 官方 5 镜宣传片预览：brand-ink-open → spotlight-hero-card → card-stack → axis-rescale-shock → outro-group-photo-launch">
 
-| 能力 | 说明 | 边界 |
-|---|---|---|
-| 检查 | 读取当前状态与配置 | 不修改未授权目标 |
-| 计划 | 说明将执行的步骤与影响 | 高风险操作需明确确认 |
-| 执行 | 通过 MCP 或固定工具完成操作 | 不绕过权限与审计 |
-| 核验 | 回读结果、日志与状态 | 命令成功不等于目标达成 |
-| 恢复 | 保留回退路径与证据 | 不确定时不自动重放 |
+<br>
 
-## 架构与核心流程
+<sub>▲ 上图由本插件自身通过 <code>compile-script → quote → run</code> 真实渲染产出（<a href="assets/promo/video-shotcraft-promo.mp4">观看完整 1080p/720p 成片 MP4</a> · <a href="assets/promo/spec.json">查看脚本规格</a>）</sub>
 
-```text
-宿主 / Agent
-   │  调用技能
-   ▼
-skills/video-factory-*  ──►  MCP 服务 / 固定 CLI
-                              │
-                              ▼
-                     目标系统 / 仓库
-                              │
-                              ▼
-                     回读、核验、报告
-```
+<br>
 
-原则：
+<img src="./assets/readme/shot-strip.png" width="100%" alt="5 镜联排关键帧：开场压印、聚光灯推近、扇面卡堆、活体数据爆表、发布会合影收场">
 
-1. 先只读检查，再计划，再执行。
-2. 明确目标、范围、凭据和回退方式。
-3. 执行后回读真实现场，不只看退出码。
-4. 不确定时停止并报告，不自动重试有副作用的操作。
+</div>
 
-## 兼容性
+---
 
-| 项目 | 状态 |
+## 为什么做 Video Shotcraft？
+
+传统 AI 视频生成一遇到**软件界面、精准文字、数据图表**就容易糊掉或变形；而纯代码渲染（如原生 Remotion 工程）又要求每次手写大量 TSX，一旦报错就卡死。
+
+**Video Shotcraft 把两条路合二为一**：
+1. **先出脚本，再动刀**：任何剪辑动作开始前，先根据你的提示词编译出一份完整的确定性剪辑脚本（`VideoPlan v1.2.0`），锁定全片配色、节奏、BGM、每镜卡片与预算。
+2. **150 种动效免手写 TSX**：内置 **124 张动效配方卡 / 150 个样式**的 JSON Props 注入层（支持 `ClipCard` 无缝嵌入实拍或 AI 视频），一句话即可直接调用。
+3. **不重跑、不翻车、可交接**：支持内容寻址分段缓存（改一句文案只重渲那一镜）、`rough` 短样确认、14 项硬门禁质检，成片后可直接在 **Motion Workbench** 可视化微调或导出给 **剪映草稿**。
+
+---
+
+## 一句话开拍
+
+安装后无需记复杂命令，直接在对话里说出你想做的视频（更多现成提示词见 **[📘 124 张卡 / 150 式提示词大全](docs/shot-prompts.md)**）：
+
+| 你对 AI 说 | 插件自动完成的事 |
 |---|---|
-| 宿主 | 支持 MCP 的宿主 |
-| 运行时 | 以插件清单与实际安装环境为准 |
-| 平台 | 以发行说明与目标系统为准 |
+| `用 brand-ink-open 开场，再用 spotlight-hero-card 和 card-stack 给我的产品做一个 15 秒宣传片` | 按 `promo-energy-arc` 骨架编译前置剪辑脚本 → `quote` 报价 → 渲 `rough` 短样 → 确认后出成片 + Workbench |
+| `把这个口播录音和录屏做个精剪，关键句插入 chart-live-moves 数据卡片` | 联动 `volcengine-design` ASR 词级时间轴 → 切去气口 → 在关键词锚点自动触发 Remotion 数据动效 |
+| `用 minimax-design 生成的 3 段产品视频，用 quad-split-parallel-scenes 拼成高能转场片` | 通过 `ClipCard` 交叉淡化循环包装 AI 视频 → 统一画幅与混音 → 14 项媒体硬门禁校验交付 |
+| `把刚才那条成片导出成剪映草稿，我要自己调字幕` | 自动渲染干净无字幕 `plate.mp4` 底片 → 生成 `jianying-job/v2` 交接给 `jianying-draft` |
 
-## 安装
+---
+
+## 10 大类 124 卡 / 150 式动效图鉴
+
+所有动效源自 [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)（Apache-2.0），已全部完成本地索引与 JSON Props 适配。点击分类直接查看**每张卡的提示词示例与 JSON 片段**：
+
+| 分类 | 卡片 / 样式数 | 代表动效卡 | 适用场景 | 提示词直达 |
+|---|:---:|---|---|---|
+| **Opening & Brand** | 11 卡 / 11 式 | `brand-ink-open` · `spotlight-hero-card` · `crane-rise-reveal` | 品牌字标压印、聚光灯立传、航拍俯冲 | [查看开场提示词](docs/shot-prompts.md#opening) |
+| **Typography** | 22 卡 / 25 式 | `blur-slide` · `brace-expand` · `countdown-arc-scatter` | 标题揭示、花括号展开、数字仪表盘倒计时 | [查看文字提示词](docs/shot-prompts.md#typography) |
+| **UI Entrance** | 21 卡 / 22 式 | `card-stack` · `deck-deal-flyin` · `clipcard-looping` | 卡片扇面展开、发牌飞入、视频卡片循环 | [查看界面提示词](docs/shot-prompts.md#ui-entrance) |
+| **Camera** | 10 卡 / 13 式 | `cursor-flyover` · `crash-zoom-punch` · `exploded-view` | 光标巡航指点、一拍急推、3D 空间炸开 | [查看运镜提示词](docs/shot-prompts.md#camera) |
+| **Data** | 5 卡 / 9 式 | `chart-live-moves` · `before-after-slider-scrub` | 坐标轴爆表重标、点阵重组、前后对比拉杆 | [查看数据提示词](docs/shot-prompts.md#data) |
+| **Interaction** | 11 卡 / 13 式 | `type-and-filter` · `autolayout-gap-dial` | 真实打字筛选、参数拨盘驱动布局 | [查看交互提示词](docs/shot-prompts.md#interaction) |
+| **Transitions** | 15 卡 / 19 式 | `card-flock-tumble` · `circle-match-iris` · `whip-pan` | 扑克翻飞爆炸、圆心匹配切、甩镜急刹 | [查看转场提示词](docs/shot-prompts.md#transition) |
+| **Rhythm** | 8 卡 / 8 式 | `paparazzi-flash` · `beat-step-list-theme-cycle` | 快门连闪定格、三通道音乐卡拍器 | [查看节奏提示词](docs/shot-prompts.md#rhythm) |
+| **Effects** | 15 卡 / 23 式 | `brand-frame-snap` · `aurora-bloom-bg-flip` | 品牌画框硬翻色、极光暗场反转 | [查看光影提示词](docs/shot-prompts.md#effects) |
+| **Outro** | 6 卡 / 7 式 | `outro-group-photo-launch` · `input-morph-assemble` | 发布会全员合影、对话框变形收束成 Logo | [查看收场提示词](docs/shot-prompts.md#outro) |
+
+> 本地随时可用 CLI 检索：`node bin/video-shotcraft cards list --category opening` 或 `node bin/video-shotcraft cards inspect brand-ink-open`。
+
+---
+
+## 双引擎与前置脚本机制
+
+```text
+用户提示词 + 本地/上游素材
+        │
+        ▼  [1. 前置剪辑脚本编译]
+  compile-script ──► VideoPlan v1.2.0 (themeTokens + clips + audioRole 唯一性校验)
+        │
+        ▼  [2. 免费报价与短样审批]
+  quote --stage rough ──► approval.json (绑定 planHash + editHash)
+        │
+        ▼  [3. 双引擎内容寻址渲染]
+  ├── engine: "ffmpeg"   ──► 本地零依赖极速粗剪、口播切片、混音终混
+  └── engine: "remotion" ──► 用户级沙箱 (~/.partme/shotcraft-runtime) + 本机 Chrome
+        │
+        ▼  [4. 14 硬门禁 + 8 语义门禁 + 多端交付]
+  evaluate & accept ──► 成片 MP4 + workbench.ts (工作台) + jianying-job/v2 (剪映)
+```
+
+### 为什么不轻易“跳过脚本”？
+- **防翻车**：`validate-plan` 在渲染第 1 帧前拦截未知卡片、越界素材路径、以及多条 `music` 主配乐打架（`audioRole` 冲突）。
+- **省时间**：每个片段按参数计算 `segmentKey` 哈希，后续只改某一句字幕或配色时，其余已渲染片段 100% 命中缓存秒过。
+- **不臃肿**：插件包本体仅数 MB（不含 `node_modules` 与大体积示例图）；纯 FFmpeg 剪辑零 npm 依赖，仅在首次使用 Remotion 动效卡时运行一次 `bootstrap` 按需初始化沙箱并复用本机浏览器。
+
+---
+
+## 生态协同（Full AIGC Plugins）
+
+本插件是 [Full AIGC Plugins](https://github.com/partme-ai/full-aigc-plugins) 的成片总装中心，天然对接兄弟插件：
+- **配音与口播时间轴**：消费 `volcengine-design` 豆包 TTS 与词级 ASR（`words.jsonl`），在说话关键词处自动触发动效卡。
+- **AI 视频与 3D 素材**：消费 `minimax-design` / `dreamina-design` / `image-factory` / `blender-design` 产出的带回执素材，通过 `ClipCard` 无缝嵌入动效模板。
+- **专业剪辑精修**：通过 `export-jianying` 一键导出 `jianying-job/v2`，交给 `jianying-draft`（Rust 单栈）生成跨平台可编辑剪映草稿。
+
+---
+
+## 安装与快速上手
+
+### 安装
 
 ```bash
+# Codex
 codex plugin marketplace add partme-ai/full-aigc-plugins
-codex plugin add video-factory@full-aigc-plugins
+codex plugin add video-shotcraft@full-aigc-plugins
 ```
 
-安装后重启宿主，先做只读检查。
-
-## 快速开始
-
-1. 确认目标、环境、权限和影响范围。
-2. 只读检查现状，记录基线。
-3. 执行一次有界变更。
-4. 回读目标状态、日志和关键指标。
-5. 保存证据；失败时按回退路径恢复。
-
-## 配置
-
-按插件文档配置 MCP 地址、认证方式和目标环境。不要把令牌、密码或私钥写入仓库。
-
-## 扩展契约
-
-新增技能时应使用 `video-factory-` 前缀，声明触发条件、权限边界和失败处理，通过 MCP 或固定工具执行，并在变更后回读核验。
-
-## 重试、幂等与恢复
-
-- 失败后先检查目标当前状态。
-- 不自动重放已产生副作用的操作。
-- 重试前确认幂等条件与回退路径。
-- 保留命令、日志和结果证据。
-
-## 数据与状态
-
-- 凭据只从安全配置读取。
-- 变更前后的状态分别记录。
-- 不把生产数据复制到不受控目录。
-
-## 安全
-
-- 遵循最小权限原则。
-- 高风险操作必须明确确认。
-- 发现凭据泄露先轮换，再清理痕迹。
-- 不绕过审计、权限或分支保护。
-
-## 可观测性与运行
-
-记录命令、目标、时间、结果和关键指标；交付前回读一次真实状态。
-
-## 开发与验证
+### CLI 常用命令
 
 ```bash
-node --test
-python3 -m pytest
+node bin/video-shotcraft probe                                  # 环境与沙箱状态探测
+node bin/video-shotcraft bootstrap                              # 首次使用 Remotion 动效卡时初始化沙箱
+node bin/video-shotcraft cards list                             # 列出全部 124 张动效卡
+node bin/video-shotcraft cards inspect brand-ink-open           # 查看单卡参数 Schema 与节奏命门
+node bin/video-shotcraft compile-script spec.json --out plan.json
+node bin/video-shotcraft validate-plan plan.json
+node bin/video-shotcraft quote plan.json --stage rough
+node bin/video-shotcraft run plan.json --stage rough --approval rough-approval.json
+node bin/video-shotcraft export-jianying plan.json.job.json plan.json --out jianying-job.json
 ```
 
-## 打包与发布
+### 开发与验证
 
-版本与清单、市场、tag 一致；发布后重新安装并做一次只读检查。
-
-## 升级与迁移
-
-升级前备份配置与状态；确认兼容性；迁移后重新核验连接和权限。
-
-## 故障排查
-
-| 现象 | 检查 |
-|---|---|
-| 连接失败 | 地址、网络、认证 |
-| 权限不足 | 账号角色与令牌范围 |
-| 操作无效果 | 回读目标状态与日志 |
-| 结果不确定 | 停止重试，先核对现场 |
-
-## 项目结构
-
-```text
-video-shotcraft-plugin/
-├── .zcode-plugin/      # ZCode 清单
-├── .codex-plugin/      # Codex 清单
-├── skills/             # 9 个技能
-├── cards/              # 124 张动效配方卡 / 150 式适配层
-├── docs/               # 架构与验证记录
-└── assets/             # 图标与静态资源
+```bash
+node --test tests/*.test.mjs
+python3 -m pytest tests/test_skill_vendor.py
 ```
 
-## 贡献与支持
+---
 
-提交问题时附上插件版本、宿主、目标环境、命令、日志和预期结果。不要附凭据或生产数据。
+## 许可证与致谢
 
-## 许可证
-
-Apache-2.0，见 [LICENSE](LICENSE)。
+- **代码与文档**：[Apache-2.0](LICENSE)。
+- **上游致谢**：124 张动效配方卡、组件库与 Workbench 源自 [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)（Apache-2.0）；拉片与审阅技能源自 [eternityspring/reelbench-skills](https://github.com/eternityspring/reelbench-skills)（Apache-2.0）；视觉评审 Rubric 灵感源自 `achimala/dream-loop`（MIT）。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- **Remotion 渲染引擎许可**：仅在使用 Remotion 动效引擎时涉及 [Remotion License](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md)（个人与 ≤3 人小团队免费，4 人及以上公司商业使用需确认官方许可）。
