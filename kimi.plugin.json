@@ -1,6 +1,6 @@
 {
   "name": "video-shotcraft",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "动效导演与自动剪辑成片：124 张动效配方卡 + FFmpeg/Remotion 双引擎、前置剪辑脚本、审批回退与媒体回执。",
   "author": {
     "name": "Full Stack Skills / PartMe.AI"
@@ -36,9 +36,9 @@
     }
   ],
   "displayName_i18n": {
-    "zh-CN": "Video（自动剪辑成片）"
+    "zh-CN": "Video Shotcraft（动效导演与剪辑成片）"
   },
   "description_i18n": {
-    "zh-CN": "拉片分析、剪辑决策、粗剪与精剪审批、合成与媒体回执校验。"
+    "zh-CN": "动效导演与自动剪辑成片：124 张动效配方卡 + FFmpeg/Remotion 双引擎、前置剪辑脚本、审批回退与媒体回执。"
   }
 }

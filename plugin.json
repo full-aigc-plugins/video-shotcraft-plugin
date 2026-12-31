@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "video-shotcraft",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "动效导演与自动剪辑成片：124 张动效配方卡 + FFmpeg/Remotion 双引擎、前置剪辑脚本、审批回退与媒体回执。",
   "author": {
     "name": "Full Stack Skills / PartMe.AI",

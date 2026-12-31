@@ -1,6 +1,6 @@
 {
   "name": "video-shotcraft",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Automatic video editing, composition, synchronized review, recovery, and verified media receipts.",
   "type": "module",
   "main": "lib/index.js",

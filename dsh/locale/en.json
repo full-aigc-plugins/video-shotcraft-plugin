@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Video Factory",
-    "description": "Automatic video editing, composition, synchronized review, recovery, and verified media receipts."
+    "title": "Video Shotcraft",
+    "description": "Prompt-driven automated editing and 124-card Remotion/FFmpeg composition with pre-execution editing scripts and verified receipts."
   }
 }

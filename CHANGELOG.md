@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.1 - 2026-12-31
+
+- Upgraded `docs/shot-prompts.md` with Remotion-rendered 4-frame keyframe filmstrips (`assets/card-previews/*.jpg`) across all 124 cards / 150 styles, category visual quick-pick comparison tables, realistic per-card prompt examples, and accurate default frame durations.
+- Synchronized residual localization strings (`kimi.plugin.json` `displayName_i18n`, `locale/*`, `dsh/locale/*`) to `Video Shotcraft` and bumped all plugin manifests to `0.6.1`.
+
+## 0.6.0 - 2026-12-31
+
+- Renamed plugin from `video-factory` to `video-shotcraft` (`full-aigc-plugins/video-shotcraft-plugin`).
+- Integrated all 124 Shotcraft recipe cards (150 styles) with JSON Props injection, pre-execution `VideoPlan` script validation (`compile-script` / `validate-plan`), lazy Remotion runtime sandbox (`~/.partme/shotcraft-runtime`), dual FFmpeg + Remotion rendering, `audioRole` single-music conflict guard, and 10 opt-in TTS dubbing providers.
+
 ## 0.4.0 - 2026-09-23
 
 - Connected the semantic score to the round snapshot: `evaluate --semantic-evidence` now writes an `<artifact>.semantic.json` summary side file (total score, gap dimension/frame pairs, gap fingerprint, target + score-file hashes), and `accept` attaches it to the round snapshot. Regression and stagnation detection now see real scores instead of always firing with `NO_SCORE` — the 0.3.0 pipeline was previously inert in the real flow.
