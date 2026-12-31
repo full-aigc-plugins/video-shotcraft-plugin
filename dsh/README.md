@@ -7,7 +7,7 @@ host manifest; Claude Code, Codex, ZCode and Kimi keep using those.
 ## Install
 
 ```sh
-dsh plugin --profile desktop add link:/path/to/video-factory-plugin
+dsh plugin --profile desktop add link:/path/to/video-shotcraft-plugin
 ```
 
 ## What DSH gets

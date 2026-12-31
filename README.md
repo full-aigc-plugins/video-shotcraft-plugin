@@ -143,10 +143,11 @@ python3 -m pytest
 ## 项目结构
 
 ```text
-video-factory-plugin/
+video-shotcraft-plugin/
 ├── .zcode-plugin/      # ZCode 清单
 ├── .codex-plugin/      # Codex 清单
 ├── skills/             # 9 个技能
+├── cards/              # 124 张动效配方卡 / 150 式适配层
 ├── docs/               # 架构与验证记录
 └── assets/             # 图标与静态资源
 ```

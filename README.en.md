@@ -143,7 +143,7 @@ Back up configuration and state; confirm compatibility; reverify connectivity an
 ## Project layout
 
 ```text
-video-factory-plugin/
+video-shotcraft-plugin/
 ├── .zcode-plugin/      # ZCode manifest
 ├── .codex-plugin/      # Codex manifest
 ├── skills/             # 9 skills
